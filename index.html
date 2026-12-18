@@ -1,1 +1,40 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Uncle Farm QA</title><body style="background:#365b33;color:#fff4d5;font:20px system-ui;display:grid;place-content:center;height:90vh;text-align:center"><h1>Uncle Farm</h1><p>Первая браузерная сборка QA готовится.</p><p>Обновите страницу после завершения сборки.</p></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uncle Farm QA</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#365b33;font-family:system-ui,sans-serif}
+#game{display:block;width:100%;height:100%;outline:none;touch-action:none}#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff4d5;background:#365b33;gap:14px}progress{width:260px;accent-color:#e3b959}#status{max-width:85vw}
+</style>
+<script src="https://unpkg.com/@vkontakte/vk-bridge@2/dist/browser.min.js" defer></script>
+</head>
+<body>
+<canvas id="game" tabindex="0"></canvas>
+<div id="loading"><h1>Uncle Farm</h1><progress id="progress" max="1" value="0"></progress><div id="status">Загрузка тестовой версии…</div></div>
+<script>
+const canvas=document.getElementById('game'),loading=document.getElementById('loading'),statusText=document.getElementById('status');
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.parent!==window&&window.vkBridge)window.vkBridge.send('VKWebAppInit').catch(()=>{});
+});
+const buildUrl="Build";
+const config={
+  dataUrl:buildUrl+"/UncleFarm-Web.data.unityweb",
+  frameworkUrl:buildUrl+"/UncleFarm-Web.framework.js.unityweb",
+  codeUrl:buildUrl+"/UncleFarm-Web.wasm.unityweb",
+  streamingAssetsUrl:"StreamingAssets",
+  companyName:"North Uncle",
+  productName:"Uncle Farm QA",
+  productVersion:"0.1.7",
+  matchWebGLToCanvasSize:true,
+  devicePixelRatio:Math.min(window.devicePixelRatio||1,2)
+};
+const loader=document.createElement('script');
+loader.src=buildUrl+"/UncleFarm-Web.loader.js";
+loader.onload=()=>createUnityInstance(canvas,config,p=>{document.getElementById('progress').value=p;}).then(()=>{loading.style.display='none';canvas.focus();}).catch(e=>{statusText.textContent="Не удалось запустить игру: "+e;});
+loader.onerror=()=>{statusText.textContent="Не удалось загрузить игру. Обновите страницу.";};
+document.body.appendChild(loader);
+</script>
+</body></html>
